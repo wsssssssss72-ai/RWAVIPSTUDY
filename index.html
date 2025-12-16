@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RWA VIPSTUDY Portal</title>
+    
+    <!-- 3D Animation Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.4vrc3vtg4h67jk8kjbrc3q23UJ8KUYVRBGGRnet/npm/three@0.128.0/examples/js/loaders/GLTFLoader.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+   </head>
+   <style>        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: white;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* 3D Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+        
+        /* Enhanced Page Transitions */
+        .page {
+            display: none;
+            padding: 20px;
+            padding-bottom: 100px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 3D Cards with Depth */
+        .card-3d {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9));
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(59, 130, 246, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-3d::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .card-3d:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(59, 130, 246, 0.6);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.4),
+                0 0 0 2px rgba(59, 130, 246, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        
+        .card-3d:hover::before {
+            opacity: 1;
+        }
+        
+        /* Large Card Variant */
+        .card-large {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        /* Glow Effects */
+        .glow {
+            position: relative;
+        }
+        
+        .glow::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6, #3b82f6);
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .glow:hover::after {
+            opacity: 0.3;
+            animation: glowPulse 2s infinite;
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+        
+        /* Enhanced Buttons */
+        .btn-3d {
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            padding: 16px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 6px 20px rgba(59, 130, 246, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-3d:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 12px 30px rgba(59, 130, 246, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-3d:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-3d::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                transparent 20%,
+                rgba(255, 255, 255, 0.2) 50%,
+                transparent 80%
+            );
+            transform: rotate(30deg);
+            transition: transform 0.6s;
+        }
+        
+        .btn-3d:hover::after {
+            transform: rotate(30deg) translateX(100%);
+        }
+        
+        /* Floating Navigation */
+        .nav-3d {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 24px;
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(59, 130, 246, 0.1);
+        }
+        
+        .nav-item-3d {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 12px 20px;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+            min-width: 80px;
+        }
+        
+        .nav-item-3d.active {
+            color: white;
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .nav-icon-3d {
+            font-size: 20px;
+            margin-bottom: 4px;
+            transition: transform 0.3s ease;
+        }
+        
+        .nav-item-3d.active .nav-icon-3d {
+            transform: scale(1.2);
+        }
+        
+        .nav-text-3d {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Enhanced Header */
+        .header-3d {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 20px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .header-3d::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            right: 20%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+        }
+        
+        /* 3D Loader */
+        .loader-3d {
+            width: 60px;
+            height: 60px;
+            perspective: 800px;
+            margin: 40px auto;
+        }
+        
+        .loader-3d .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 2s infinite linear;
+        }
+        
+        .loader-3d .face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.8;
+        }
+        
+        .face-front  { transform: translateZ(30px); }
+        .face-back   { transform: rotateY(180deg) translateZ(30px); }
+        .face-right  { transform: rotateY(90deg) translateZ(30px); }
+        .face-left   { transform: rotateY(-90deg) translateZ(30px); }
+        .face-top    { transform: rotateX(90deg) translateZ(30px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(30px); }
+        
+        @keyframes rotateCube {
+            0% { transform: rotateX(0) rotateY(0); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+        
+        /* Search Bar 3D */
+        .search-3d {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 15px;
+            padding: 16px 20px;
+            color: white;
+            width: 100%;
+            margin-bottom: 24px;
+            font-size: 16px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .search-3d:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 
+                0 8px 30px rgba(59, 130, 246, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Progress Bar 3D */
+        .progress-3d {
+            height: 10px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-3d::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.1) 50%, 
+                transparent 100%);
+            animation: progressShine 2s infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Content Tabs 3D */
+        .tabs-3d {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 15px;
+            padding: 6px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .tab-3d {
+            flex: 1;
+            padding: 16px;
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab-3d.active {
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        /* 3D Animation Classes */
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        /* Back Button 3D */
+        .back-btn-3d {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .back-btn-3d:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateX(-5px);
+            border-color: #3b82f6;
+        }
+        
+        /* Toast Notification 3D */
+        .toast-3d {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 15px;
+            font-weight: 700;
+            z-index: 1001;
+            animation: slideDownToast 0.5s ease forwards;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.4);
+        }
+        
+        @keyframes slideDownToast {
+            to { transform: translateX(-50%) translateY(0); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .card-3d {
+                padding: 20px;
+            }
+            
+            .nav-3d {
+                bottom: 20px;
+                padding: 10px 16px;
+            }
+            
+            .nav-item-3d {
+                padding: 10px 16px;
+                min-width: 70px;
+            }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.3);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+            border-radius: 4px;
+        }</style>
+<body>
+    <!-- 3D Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Splash Screen with 3D Animation -->
+    <div id="splash" style="position: fixed; inset: 0; background: #0f172a; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999;">
+        <div class="loader-3d" style="margin-bottom: 30px;">
+            <div class="cube">
+                <div class="face face-front"></div>
+                <div class="face face-back"></div>
+                <div class="face face-right"></div>
+                <div class="face face-left"></div>
+                <div class="face face-top"></div>
+                <div class="face face-bottom"></div>
+            </div>
+        </div>
+        
+        <h1 style="font-size: 36px; font-weight: 900; margin-bottom: 12px; background: linear-gradient(45deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center;">
+            RWA VIPSTUDY
+        </h1>
+        <p style="color: #94a3b8; font-size: 16px; text-align: center;">Loading Learning Portal...</p>
+        
+        <div style="margin-top: 40px; text-align: center;">
+            <div style="display: inline-block; animation: pulse 2s infinite;">
+                <i class="fas fa-graduation-cap" style="font-size: 48px; color: #3b82f6;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Setup Screen -->
+    <div id="setup" style="display: none; position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); padding: 20px; z-index: 9998; overflow-y: auto;">
+        <div style="max-width: 500px; margin: 0 auto; padding-top: 80px;">
+            <div style="text-align: center; margin-bottom: 50px;">
+                <div style="width: 120px; height: 120px; background: linear-gradient(145deg, #3b82f6, #8b5cf6); border-radius: 50%; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; animation: float 4s ease-in-out infinite;">
+                    <i class="fas fa-user-astronaut" style="font-size: 48px; color: white;"></i>
+                </div>
+                <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 12px; background: linear-gradient(45deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    Welcome to VIPSTUDY
+                </h2>
+                <p style="color: #94a3b8; font-size: 16px;">Begin your VIPSTUDY learning journey</p>
+            </div>
+            
+            <div class="card-3d" style="margin-bottom: 30px;">
+                <label style="display: block; color: #cbd5e1; margin-bottom: 12px; font-weight: 700; font-size: 16px;">Your Name</label>
+                <input type="text" id="studentName" placeholder="Enter your name" 
+                       class="search-3d" style="background: rgba(15, 23, 42, 0.6);">
+                <p style="color: #64748b; font-size: 12px; margin-top: 8px;">This will be displayed on your profile</p>
+            </div>
+            
+            <button onclick="completeSetup()" class="btn-3d" style="font-size: 18px; padding: 20px;">
+                <i class="fas fa-rocket" style="margin-right: 10px;"></i>
+                VIPSTUDY
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" style="display: none;">
+        <!-- 3D Header -->
+        <div class="header-3d">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div id="profilePic" style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #3b82f6, #8b5cf6); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px;">
+                    U
+                </div>
+                <div>
+                    <h2 id="pageTitle" style="font-size: 22px; font-weight: 800;">MADxRAJ_VIP</h2>
+                    <p id="pageSubtitle" style="color: #94a3b8; font-size: 13px;">Welcome to VIPSTUDY</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(59, 130, 246, 0.3);">
+                    <i class="fas fa-bell" style="color: #3b82f6;"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pages -->
+        <div id="pages">
+            <!-- Home Page -->
+            <div id="page-home" class="page active">
+                <div style="padding: 25px;">
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="font-size: 24px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(45deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            Explore Batches
+                        </h3>
+                        <p style="color: #94a3b8; font-size: 14px;">Select from available 3D learning batches</p>
+                    </div>
+                    
+                    <input type="text" id="searchInput" placeholder="🔍 Search batches..." class="search-3d" oninput="searchBatches()">
+                    
+                    <div id="batchesList">
+                        <div class="loader-3d"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjects Page -->
+            <div id="page-subjects" class="page">
+                <div style="padding: 25px;">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 30px;">
+                        <button onclick="goBack()" class="back-btn-3d">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <h3 id="batchName" style="font-size: 24px; font-weight: 800; background: linear-gradient(45deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Batch Name</h3>
+                            <p style="color: #94a3b8; font-size: 14px;">Select a subject to explore</p>
+                        </div>
+                    </div>
+                    
+                    <div id="subjectsList">
+                        <div class="loader-3d"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topics Page -->
+            <div id="page-topics" class="page">
+                <div style="padding: 25px;">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 30px;">
+                        <button onclick="goBack()" class="back-btn-3d">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <h3 id="subjectName" style="font-size: 24px; font-weight: 800; background: linear-gradient(45deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Subject Name</h3>
+                            <p style="color: #94a3b8; font-size: 14px;">Select a topic to learn</p>
+                        </div>
+                    </div>
+                    
+                    <div id="topicsList">
+                        <div class="loader-3d"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Page -->
+            <div id="page-content" class="page">
+                <div style="padding: 25px;">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 30px;">
+                        <button onclick="goBack()" class="back-btn-3d">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div>
+                            <h3 id="topicName" style="font-size: 24px; font-weight: 800; background: linear-gradient(45deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Topic Name</h3>
+                            <p style="color: #94a3b8; font-size: 14px;">Explore videos and notes</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 3D Tabs -->
+                    <div class="tabs-3d">
+                        <button id="tabVideos" onclick="showContentTab('videos')" class="tab-3d active">
+                            <i class="fas fa-play-circle" style="margin-right: 8px;"></i>
+                            Videos
+                        </button>
+                        <button id="tabNotes" onclick="showContentTab('notes')" class="tab-3d">
+                            <i class="fas fa-file-pdf" style="margin-right: 8px;"></i>
+                            Notes
+                        </button>
+                    </div>
+                    
+                    <div id="contentList">
+                        <div class="loader-3d"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Favorites Page -->
+            <div id="page-favorites" class="page">
+                <div style="padding: 25px;">
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="font-size: 24px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(45deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            Saved Items
+                        </h3>
+                        <p style="color: #94a3b8; font-size: 14px;">Your personalized learning collection</p>
+                    </div>
+                    
+                    <div id="favoritesList">
+                        <div class="card-3d card-large" style="text-align: center; padding: 50px 20px;">
+                            <i class="fas fa-heart" style="font-size: 48px; color: #ef4444; margin-bottom: 20px; opacity: 0.5;"></i>
+                            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #94a3b8;">No saved items yet</h4>
+                            <p style="color: #64748b; font-size: 14px;">Tap the heart icon on any content to save it here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="page-profile" class="page">
+                <div style="padding: 25px;">
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <div id="profileAvatar" style="width: 120px; height: 120px; background: linear-gradient(145deg, #3b82f6, #8b5cf6); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 36px; animation: float 6s ease-in-out infinite;">
+                            U
+                        </div>
+                        <h3 id="profileName" style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Student</h3>
+                        <p style="color: #94a3b8; font-size: 14px;">VIP Learner</p>
+                        <div style="display: inline-flex; align-items: center; gap: 5px; background: rgba(59, 130, 246, 0.1); padding: 6px 15px; border-radius: 20px; margin-top: 10px; border: 1px solid rgba(59, 130, 246, 0.3);">
+                            <i class="fas fa-crown" style="color: #f59e0b;"></i>
+                            <span style="color: #f59e0b; font-weight: 700; font-size: 12px;">PREMIUM ACCESS</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-3d" style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div>
+                                <span style="color: #cbd5e1; font-weight: 700;">Learning Progress</span>
+                                <p style="color: #94a3b8; font-size: 12px; margin-top: 4px;">65% complete</p>
+                            </div>
+                            <span style="color: #3b82f6; font-weight: 800; font-size: 24px;">65%</span>
+                        </div>
+                        <div class="progress-3d">
+                            <div style="width: 65%; height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6);"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-3d" onclick="switchTab('home')" style="display: flex; align-items: center; gap: 15px; cursor: pointer; margin-bottom: 15px;">
+                        <div style="width: 44px; height: 44px; background: rgba(59, 130, 246, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(59, 130, 246, 0.3);">
+                            <i class="fas fa-home" style="color: #3b82f6;"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <span style="font-weight: 700;">Back to Home</span>
+                            <p style="color: #94a3b8; font-size: 12px; margin-top: 4px;">Return to main dashboard</p>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: #64748b;"></i>
+                    </div>
+                    
+                    <div class="card-3d" onclick="resetApp()" style="display: flex; align-items: center; gap: 15px; cursor: pointer; color: #ef4444; margin-bottom: 15px;">
+                        <div style="width: 44px; height: 44px; background: rgba(239, 68, 68, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(239, 68, 68, 0.3);">
+                            <i class="fas fa-power-off"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <span style="font-weight: 700;">Reset Application</span>
+                            <p style="color: #94a3b8; font-size: 12px; margin-top: 4px;">Clear all data and restart</p>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D Navigation -->
+        <div class="nav-3d">
+            <div class="nav-item-3d active" onclick="switchTab('home')">
+                <i class="fas fa-home nav-icon-3d"></i>
+                <span class="nav-text-3d">Home</span>
+            </div>
+            <div class="nav-item-3d" onclick="switchTab('favorites')">
+                <i class="fas fa-heart nav-icon-3d"></i>
+                <span class="nav-text-3d">Saved</span>
+            </div>
+            <div class="nav-item-3d" onclick="switchTab('profile')">
+                <i class="fas fa-user nav-icon-3d"></i>
+                <span class="nav-text-3d">Profile</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="hu4876yrtsgevwbhj5iycqfwg3r546fqgtr5y46e5gwfqtgw23y64h6etwr.js"></script>
+
+</body>
+</html>
